@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generative AI Course</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm university syllabus, factual, generous with the material itself
+   IDEA: a printed course syllabus with a ruled lecture table and a slide projector
+   PICTURE: home = the ruled learning-path table; lecture = the slide viewer, large
+   COLOUR and TYPE: stone ground, black ink, brick accent, white panels; Schibsted Grotesk
+   LAYOUT: one column up to 1240px; viewer first on lecture pages, notes beneath */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#221f1c);--ink:light-dark(#141210,#f1ede7);--mute:light-dark(#5d5750,#a9a199);--rule:light-dark(#141210,#f1ede7);--hair:light-dark(#cfc9c1,#3a352f);--brick:light-dark(#c8371e,#ff6a4d);--brickbg:light-dark(#f6ddd6,#3a1d16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header.top{border-bottom:2px solid var(--rule)}
+header.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding-block:14px}
+.brand{font-weight:800;font-size:17px;text-decoration:none;margin-right:auto}
+.brand span{color:var(--brick)}
+nav.main{display:flex;gap:4px;flex-wrap:wrap}
+nav.main a{text-decoration:none;padding:10px 12px;border-radius:6px;font-weight:500}
+nav.main a:hover,nav.main a[aria-current]{background:var(--panel)}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,52px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:26px;font-weight:700}
+h3{font-size:18px;font-weight:700}
+.lede{font-size:17px;max-width:62ch;color:var(--mute);margin:14px 0 0}
+.band{padding:clamp(28px,4vw,56px) 0}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:6px;border:2px solid var(--rule);background:var(--panel);color:var(--ink);font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+.btn.primary{background:var(--brick);border-color:var(--brick);color:#fff}
+.btn:focus-visible,a:focus-visible,input:focus-visible,button:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* syllabus table */
+table.syl{width:100%;border-collapse:collapse;margin-top:24px;background:var(--panel)}
+.syl th{text-align:left;font-size:13px;font-weight:600;color:var(--mute);padding:10px 14px;border-bottom:2px solid var(--rule)}
+.syl td{padding:16px 14px;border-bottom:1px solid var(--hair);vertical-align:top}
+.syl tr.go{cursor:pointer}.syl tr.go:hover td{background:var(--brickbg)}
+.syl .num{font-size:34px;font-weight:800;line-height:1;color:var(--brick);width:64px}
+.syl .t a{font-weight:700;font-size:18px;text-decoration:none}
+.syl .tp{color:var(--mute);font-size:14px;margin-top:4px}
+.syl .r{text-align:right;white-space:nowrap}
+.syl tr.soon td{color:var(--mute)}.syl tr.soon .num{color:var(--hair)}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:4px;background:var(--brickbg);color:var(--brick);font-weight:600;white-space:nowrap}
+.tag.mute{background:transparent;border:1px solid var(--hair);color:var(--mute)}
+/* search */
+.search{display:flex;gap:10px;margin-top:20px;max-width:640px}
+.search input{flex:1;min-height:48px;font:inherit;font-size:16px;padding:0 14px;border:2px solid var(--rule);border-radius:6px;background:var(--panel);color:var(--ink)}
+.results{margin-top:14px;display:grid;gap:8px;max-width:820px}
+.res{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;padding:10px;background:var(--panel);border:1px solid var(--hair);border-radius:6px;text-decoration:none}
+.res img{width:120px;aspect-ratio:16/9;object-fit:cover;border:1px solid var(--hair)}
+.res b{display:block}.res small{color:var(--mute);display:block;font-size:13px}
+mark{background:var(--brickbg);color:inherit}
+/* viewer */
+.crumb{font-size:14px;color:var(--mute);margin-bottom:10px}
+.viewer{margin-top:20px;background:#0f0e0d;border-radius:8px;overflow:hidden}
+.stage{position:relative;aspect-ratio:16/9;max-height:calc(100vh - 210px);margin:0 auto;display:flex;align-items:center;justify-content:center}
+.stage img{width:100%;height:100%;object-fit:contain;display:block}
+.vbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;background:#1d1b19;color:#f1ede7}
+.vbar .btn{background:#2b2825;color:#f1ede7;border-color:#4a4540}
+.vbar .count{font-variant-numeric:tabular-nums;font-weight:600}
+.strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 12px 14px;background:#1d1b19}
+.strip button{flex:none;scroll-snap-align:start;width:128px;padding:0;border:2px solid transparent;border-radius:4px;background:none;cursor:pointer}
+.strip button[aria-current]{border-color:var(--brick)}
+.strip img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover;border-radius:2px}
+.cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:28px}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--hair);border-radius:8px;padding:20px}
+.slidetext{white-space:pre-wrap;font-size:15px;max-height:340px;overflow:auto;margin:10px 0 0;color:var(--ink)}
+dl.key{margin:12px 0 0;display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);border-top:2px solid var(--rule)}
+dl.key dt,dl.key dd{margin:0;padding:10px 0;border-bottom:1px solid var(--hair)}
+dl.key dt{font-weight:700;padding-right:14px}
+@media(max-width:600px){dl.key{grid-template-columns:minmax(0,1fr)}dl.key dt{border:0;padding-bottom:0}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chips button{font:inherit;font-size:14px;min-height:36px;padding:4px 10px;border:1px solid var(--hair);border-radius:4px;background:transparent;color:var(--ink);cursor:pointer;text-align:left}
+.chips button:hover{border-color:var(--brick);color:var(--brick)}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:36px;padding-top:16px;border-top:2px solid var(--rule)}
+.pager a{text-decoration:none;font-weight:700;padding:10px 0}
+.pager small{display:block;color:var(--mute);font-weight:400}
+/* labs */
+.labs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:20px}
+.lab{display:flex;flex-direction:column;gap:8px;text-decoration:none}
+.lab .meta{font-size:14px;color:var(--mute)}
+ul.files{list-style:none;padding:0;margin:12px 0 0;border-top:2px solid var(--rule)}
+ul.files li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--hair)}
+ul.files small{color:var(--mute)}
+ol.ex{margin:10px 0 0;padding-left:20px}.skip{margin-top:22px;padding:16px;border-radius:8px;background:var(--brickbg);border-left:5px solid var(--brick)}.skip p{margin:8px 0 0}ol.ex li{margin-bottom:8px}
+.note{font-size:14px;color:var(--mute)}
+footer{border-top:2px solid var(--rule);margin-top:40px;padding:20px 0 40px;font-size:14px;color:var(--mute)}
+@media(max-width:600px){.syl thead{display:none}.syl tr{display:grid;grid-template-columns:52px minmax(0,1fr)}.syl td{border:0}.syl tr{border-bottom:1px solid var(--hair)}.syl .num{font-size:26px;width:auto;grid-row:span 2}.syl .r{text-align:left;padding-top:0}.res{grid-template-columns:84px minmax(0,1fr)}.res img{width:84px}}
+/* theme toggle */
+@media(max-width:600px){.brand{order:-2;font-size:14px}.tt{order:-1;padding:0 10px}.tt .tl{display:none}nav.main a{padding:10px 8px}}
+.tt{min-height:44px;min-width:44px;border:2px solid var(--rule);border-radius:6px;background:var(--panel);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;padding:0 12px}
+/* animated learning path */
+.path{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:relative}
+.path::before{content:"";position:absolute;left:8%;right:8%;top:46px;height:4px;background:repeating-linear-gradient(90deg,var(--brick) 0 14px,transparent 14px 26px);background-size:26px 4px;opacity:.55}
+.path li{position:relative;text-align:center;padding:0 4px}
+.path a{display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;padding:4px 0 8px;border-radius:8px}
+.path .ic{width:92px;height:92px;border-radius:50%;background:var(--panel);border:3px solid var(--rule);display:grid;place-items:center;position:relative;z-index:1;transition:transform .2s,border-color .2s}
+.path .ic svg{width:52px;height:52px}
+.path a:hover .ic,.path a:focus-visible .ic{transform:translateY(-4px);border-color:var(--brick)}
+.path b{font-size:17px}.path small{color:var(--mute);font-size:13px}
+.path li.soon .ic{border-style:dashed;border-color:var(--hair)}
+@media(max-width:760px){.path{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:18px}.path::before{display:none}.path .ic{width:76px;height:76px}.path .ic svg{width:42px;height:42px}}
+/* demos */
+.tryit{margin-top:32px}
+.code{border-left-color:var(--ink)!important}.cfig{margin:16px 0 0}.cfig img{display:block;max-width:min(100%,560px);max-height:640px;height:auto;border:1px solid var(--hair);border-radius:6px;background:#fff}
+.steps{columns:2 260px;column-gap:32px;margin:10px 0 0;padding-left:22px;font-size:15px}.steps li{margin-bottom:4px;break-inside:avoid}
+.extra{margin-top:28px;border-left:5px solid var(--brick)}.extra h2{margin-top:10px;font-size:22px}.extra .chips span{font-size:14px;padding:4px 10px;border:1px solid var(--hair);border-radius:4px}
+.pcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:24px}
+.pcard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;text-decoration:none;transition:transform .2s,border-color .2s}
+.pcard:hover,.pcard:focus-visible{transform:translateY(-3px);border-color:var(--brick)}
+.pnum{grid-row:span 2;font-size:44px;font-weight:800;line-height:1;color:var(--brick)}
+.pcard b{font-size:18px}.pcard ul{margin:8px 0 0;padding-left:18px;color:var(--mute);font-size:14px}
+.pgo{grid-column:2;font-weight:700;color:var(--brick);font-size:14px}
+.ltabs .btn.on,.dtabs .btn.on{background:var(--brick);border-color:var(--brick);color:#fff}
+.ltabs{margin-top:6px}
+.tryit>h2 span{color:var(--brick)}
+.dm{display:grid;gap:16px;margin-top:14px}
+.dm-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:760px){.dm-2{grid-template-columns:minmax(0,1fr)}}
+.panel-in{background:var(--panel);border:1px solid var(--hair);border-radius:8px;padding:18px}
+.panel-in h4{margin:0 0 6px;font-size:17px}
+.dm-ctl{display:grid;gap:10px;background:var(--panel);border:1px solid var(--hair);border-radius:8px;padding:18px}
+.dm-out{background:var(--panel);border:1px solid var(--hair);border-radius:8px;padding:12px 18px}
+.dm:has(.dm-ctl){grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
+@media(max-width:760px){.dm:has(.dm-ctl){grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%}.dm-fig{min-height:260px}
+.dm-sl{display:grid;grid-template-columns:minmax(0,1fr) 4.5em;gap:2px 10px;align-items:center;font-size:14px;margin:6px 0}
+.dm-sl span{grid-column:1/-1;color:var(--mute)}
+.dm-sl input{width:100%;accent-color:var(--brick);min-height:28px}
+.dm-sl output{font-variant-numeric:tabular-nums;font-weight:700;text-align:right}
+.dm-eq{font-variant-numeric:tabular-nums;font-size:15px;margin:10px 0 0}
+.px2{display:grid;grid-template-columns:repeat(2,64px);grid-template-rows:repeat(2,64px);gap:3px;border:3px solid var(--rule);padding:3px;background:var(--panel)}
+.px2>*{border:1px solid var(--hair);font:600 13px/1 inherit;display:grid;place-items:center;transition:background .2s}
+.px2 button{cursor:pointer}
+.dm-score{flex:1;min-width:180px}
+.meter{height:14px;border-radius:7px;background:var(--hair);overflow:hidden}.meter i{display:block;height:100%;background:var(--brick);transition:width .25s}
+.panel-in .row{margin-top:12px}
+.atn{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.atn button{font:inherit;border:1px solid var(--hair);border-radius:6px;padding:6px 10px;cursor:pointer;color:var(--ink);background:color-mix(in srgb,var(--brick) calc(var(--a)*100%),var(--panel));display:flex;flex-direction:column;align-items:center;min-width:52px}
+.atn button small{font-size:12px;opacity:.8}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 6.5em;gap:8px;align-items:center;font-size:14px;margin:5px 0}
+.bar i{height:14px;background:var(--ink);opacity:.75;border-radius:2px;transition:width .2s}.bar.hot i{background:var(--brick);opacity:1}
+.bar.th{margin-bottom:2px}.bar.th span,.bar.th b{font-size:12px}.bar b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.inl{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}.inl label,.dm-q{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.inl input,.dm-q input{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:2px solid var(--rule);border-radius:6px;background:var(--panel);color:var(--ink);width:9em}
+.dm-q input{width:100%}
+.modes{margin-bottom:4px}.seg.modes .btn.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.seg .btn{min-width:48px;justify-content:center;padding:0 10px}.seg .btn.on{background:var(--brick);border-color:var(--brick);color:#fff}
+.chunks{display:grid;gap:6px;margin-top:12px;max-height:280px;overflow:auto}
+.ck{font-size:14px;padding:8px 10px;border-left:5px solid hsl(var(--h) 60% 50%);background:color-mix(in srgb,hsl(var(--h) 60% 50%) 10%,var(--panel));border-radius:4px}
+.hitl{margin:-2px 0 6px 9.1em;font-size:13px}
+.vfig{min-height:300px}
+.dm textarea{width:100%;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:10px;border:2px solid var(--rule);border-radius:6px;background:var(--panel);color:var(--ink);resize:vertical}
+.toks{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center}.toks i{font-style:normal;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;padding:3px 8px;border-radius:4px;background:var(--brickbg);border:1px solid color-mix(in srgb,var(--brick) 40%,transparent)}
+.toks i.unk{background:var(--ink);color:var(--bg)}#ktout{margin-top:10px}
+.kv span{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;padding:3px 8px;border:1px solid var(--hair);border-radius:4px}.kv span.new{border-color:var(--brick);color:var(--brick);font-weight:700}.kv small{color:var(--mute)}
+.gens{margin:12px 0 0;max-height:340px;overflow:auto}.gens ol{margin:4px 0 12px;padding-left:24px;display:grid;gap:4px}.gens .gh{margin:8px 0 0;font-weight:700;color:var(--brick)}
+details.panel-in summary{cursor:pointer;min-height:32px}
+.dm-q select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:2px solid var(--rule);border-radius:6px;background:var(--panel);color:var(--ink);width:100%}.efig{min-height:260px;margin-top:10px}
+.eqb{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0;font-size:22px;font-weight:700}
+.eqb select{font:inherit;font-size:18px;min-height:48px;padding:0 10px;border:2px solid var(--rule);border-radius:6px;background:var(--brickbg);color:var(--ink)}
+.eres{min-width:5em;padding:6px 14px;border-radius:6px;background:var(--brick);color:#fff}
+table.et{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
+.et th,.et td{padding:6px 8px;border-bottom:1px solid var(--hair);text-align:right;white-space:nowrap}.et th:first-child{text-align:left}
+.et tr.sum td,.et tr.sum th{border-top:2px solid var(--rule);color:var(--brick);font-weight:700}
+.et input{width:4.6em;font:inherit;font-size:16px;text-align:right;padding:4px;border:1px solid var(--hair);border-radius:4px;background:var(--panel);color:var(--ink)}.chk{display:flex;gap:8px;align-items:center;min-height:44px;font-weight:600}.chk input{width:20px;height:20px;accent-color:var(--brick)}
+.vfig svg{touch-action:none}
+@media(prefers-reduced-motion:no-preference){.stage img{transition:opacity .18s}.stage img.fade{opacity:.2}
+ .path::before{animation:flow 1.2s linear infinite}@keyframes flow{to{background-position:26px 0}}
+ #app>section{animation:rise .35s ease-out}@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#">Generative AI <span>·</span> from VAEs to Diffusion</a>
+  <nav class="main" aria-label="Main">
+    <a href="#" data-nav="home">Lectures</a>
+    <a href="#labs" data-nav="labs">Labs</a>
+    <a href="#playground" data-nav="playground">Playground</a>
+    <a href="#search" data-nav="search">Search slides</a>
+  </nav>
+  <button class="tt" id="tt" type="button" aria-label="Switch light or dark mode">◐</button>
+</div></header>
+<main id="app" class="wrap"><p class="band">Loading course…</p></main>
+<footer><div class="wrap">Slides and lab material by Dr. Amir Yavariabdi, Blekinge Institute of Technology. Course DV2658 Generative AI.</div></footer>
+
+<script src="demos.js"></script>
+<script>
+{
+/* Set to "owner/repo/branch" once the site is on GitHub to show "Open in Colab" buttons. */
+const GITHUB = "";
+
+const LABS = [
+  {id:1, lecture:2, title:"Variational Autoencoders", fw:"TensorFlow / Keras",
+   ex:["Time-series anomaly detection with an LSTM-VAE on multi-dimensional sensor data (419 time steps, 13 features), using reconstruction error to flag anomalies.",
+       "Generating sentences from a continuous space: a sentence VAE trained on English–French sentence pairs, with latent-space interpolation between sentences."],
+   needs:"The notebook reads its data from a folder named data_lab1 next to the notebook. Download both data files below into that folder.",
+   files:[["Notebook","downloads/labs/lab1-vae.ipynb","lab1-vae.ipynb"],["Lab handout (PDF)","downloads/labs/lab1-vae-handout.pdf"],["Data: sensor time series","labdata/lab1/sample_data.dat","data_lab1/sample_data.dat"],["Data: English–French sentence pairs","labdata/lab1/fra.txt","data_lab1/fra.txt"]]},
+  {id:2, lecture:3, title:"SeqGAN: GANs for text generation", fw:"TensorFlow (v1 compatibility mode)",
+   ex:["Implement SeqGAN (Yu et al., AAAI 2017): an LSTM generator treated as a reinforcement-learning policy, a discriminator that supplies the reward, Monte Carlo rollouts and policy-gradient training, evaluated against an oracle LSTM."],
+   needs:"The notebook reads and writes its files in a folder named save next to the notebook. It needs the oracle model parameters save/target_params_py3.pkl, which are included in both weight downloads below. The lab is based on the original SeqGAN code at github.com/LantaoYu/SeqGAN.",
+   skip:{title:"Short on time? Use the saved weights instead of training",intro:"Full SeqGAN training takes a long time. The trained weights are provided, so you can go straight to generating and evaluating text.",
+     steps:["Download “Trained SeqGAN (after adversarial training)” below and unzip it next to the notebook, so that you have a folder named save (in Colab: upload the zip, then run !unzip lab2-save-final.zip).",
+            "Run the notebook cells from the top down to “Training Utility Functions”: they define the settings and the model classes.",
+            "Skip the cell under “Full SeqGAN Training Pipeline”.",
+            "Run “Load a Saved Model” with CHECKPOINT = FINAL_CKPT, then continue with “SeqGAN Evaluation Metrics”.",
+            "To compare with the model before adversarial training, download “Pre-trained SeqGAN” as well and set CHECKPOINT = PRETRAIN_CKPT."]},
+   links:[["Original SeqGAN repository","https://github.com/LantaoYu/SeqGAN"]],
+   files:[["Notebook","downloads/labs/lab2-seqgan.ipynb","lab2-seqgan.ipynb"],["Lab handout (PDF)","downloads/labs/lab2-gan-seqgan-handout.pdf"],
+     ["Trained SeqGAN (after adversarial training)","labdata/lab2/lab2-save-final.zip","save/: seqgan_final checkpoint, oracle parameters, samples and training log · 85 MB"],
+     ["Pre-trained SeqGAN (before adversarial training)","labdata/lab2/lab2-save-pretrained.zip","save/: pretrained checkpoint and oracle parameters · 85 MB"]]},
+  {id:3, lecture:6, title:"Prompt engineering and website-based RAG", fw:"Hugging Face Transformers, Llama-3.2-3B-Instruct, FAISS",
+   ex:["Prompt engineering and LLM behaviour: change the system prompt and generation parameters of Llama-3.2-3B-Instruct and observe how the assistant's behaviour changes.",
+       "Build a vector-based RAG system over the scikit-learn documentation: crawl the website, chunk, embed with a bi-encoder, index with FAISS, construct prompts, generate answers, then evaluate retrieval (Hit@k, Precision@k, MRR), compare with BM25, rate answers manually and with an LLM-as-a-judge."],
+   needs:"Llama models are gated: create a Hugging Face account, accept the Llama 3.2 license on the model page, and create a read access token before running the notebooks.",
+   links:[["Llama-3.2-3B-Instruct on Hugging Face","https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct"]],
+   files:[["Notebook: Exercise 1, prompt engineering","downloads/labs/lab3a-prompt-engineering.ipynb","lab3a-prompt-engineering.ipynb"],["Notebook: Exercise 2, website-based RAG","downloads/labs/lab3b-website-rag.ipynb","lab3b-website-rag.ipynb"],["Lab handout (PDF)","downloads/labs/lab3-prompting-rag-handout.pdf"]]}
+];
+
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const app=document.getElementById("app");
+let C=null, cur={lec:null,i:0};
+
+const colab=p=>GITHUB?`https://colab.research.google.com/github/${GITHUB.split("/").slice(0,2).join("/")}/blob/${GITHUB.split("/")[2]||"main"}/${p}`:"";
+
+function home(){
+  const L=C.lectures;
+  app.innerHTML=`<section class="band">
+    <h1>Learn generative AI, from autoencoders to diffusion</h1>
+    <p class="lede">A complete master's-level course: lecture slides you can read on their own, hands-on Colab labs and live demos. Work through the lectures in order, or jump to any topic.</p>
+    ${pathHTML(L)}
+    <table class="syl"><thead><tr><th>#</th><th>Lecture</th><th class="r">Material</th></tr></thead><tbody>
+    ${L.map(l=>l.soon?`<tr class="soon"><td class="num">${l.id}</td><td class="t"><strong>${esc(l.title)}</strong></td><td class="r"><span class="tag mute">Coming soon</span></td></tr>`
+      :`<tr class="go" data-go="lecture-${l.id}"><td class="num">${l.id}</td><td class="t"><a href="#lecture-${l.id}">${esc(l.title)}</a><div class="tp">${esc([...new Set(l.topics.map(t=>t.split(":")[0].trim()))].filter(t=>t!==l.title).slice(0,4).join(" · "))}</div></td>
+      <td class="r"><span class="tag mute">${l.slides.length} slides</span> ${l.lab?`<span class="tag">Lab ${l.lab}</span>`:""}</td></tr>`).join("")}
+    </tbody></table>
+  </section>
+  <section class="band" style="padding-top:0"><h2>Hands-on labs</h2>${labCards()}</section>
+  <section class="band" style="padding-top:0"><h2>Search the slides</h2>${searchBox()}</section>`;
+  bindSearch();
+}
+function labCards(){
+  return `<div class="labs">${LABS.map(b=>`<a class="lab panel" href="#lab-${b.id}"><span class="tag" style="align-self:flex-start">Lab ${b.id} · with Lecture ${b.lecture}</span><h3>${esc(b.title)}</h3><span class="meta">${esc(b.fw)}</span></a>`).join("")}</div>`;
+}
+function searchBox(q=""){
+  return `<form class="search" role="search"><label for="q" class="note" style="position:absolute;left:-9999px">Search slide text</label><input id="q" type="search" placeholder="e.g. reparameterization, mode collapse, LoRA, chunking" value="${esc(q)}"><button class="btn primary">Search</button></form><div class="results" id="res" aria-live="polite"></div>`;
+}
+function bindSearch(){
+  const f=app.querySelector("form.search"); if(!f) return;
+  f.addEventListener("submit",e=>{e.preventDefault();runSearch(f.q.value)});
+}
+function runSearch(q){
+  const out=document.getElementById("res"); q=q.trim();
+  if(!q){out.innerHTML="";return}
+  const terms=q.toLowerCase().split(/\s+/).filter(Boolean), hits=[];
+  for(const l of C.lectures) if(!l.soon) l.slides.forEach((s,i)=>{
+    const hay=(s.title+"\n"+s.text).toLowerCase(); let sc=0;
+    for(const t of terms){const c=hay.split(t).length-1; if(!c){sc=0;break} sc+=c+(s.title.toLowerCase().includes(t)?5:0)}
+    if(sc) hits.push({l,s,i,sc});
+  });
+  hits.sort((a,b)=>b.sc-a.sc);
+  const re=new RegExp("("+terms.map(t=>t.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")","gi");
+  const snip=s=>{const t=s.text.replace(/\s+/g," ");const k=t.toLowerCase().indexOf(terms[0]);const a=Math.max(0,k-60);return (a?"…":"")+t.slice(a,a+170)+(t.length>a+170?"…":"")};
+  const hl=s=>esc(s).replace(re,"<mark>$1</mark>");
+  out.innerHTML=hits.length?`<p class="note">${hits.length} slide${hits.length>1?"s":""} found${hits.length>30?", showing the top 30":""}.</p>`+hits.slice(0,30).map(h=>`<a class="res" href="#lecture-${h.l.id}" data-slide="${h.i}"><img src="${esc(h.s.img)}" alt="" loading="lazy"><span><b>${hl(h.s.title||"Slide "+h.s.n)}</b><small>Lecture ${h.l.id}: ${esc(h.l.title)} · slide ${h.s.n}</small><small>${hl(snip(h.s))}</small></span></a>`).join(""):`<p class="note">No slides mention “${esc(q)}”. Try a shorter or different term.</p>`;
+}
+function searchPage(){
+  app.innerHTML=`<section class="band"><h1>Search the slides</h1><p class="lede">Finds every slide whose text mentions your terms, across all lectures.</p>${searchBox()}</section>`;
+  bindSearch(); app.querySelector("#q").focus();
+}
+function labsPage(){
+  app.innerHTML=`<section class="band"><h1>Hands-on labs</h1><p class="lede">Each lab comes with a Jupyter notebook and a step-by-step handout. They are written for Google Colab.</p>${labCards()}</section>`;
+}
+function labPage(id){
+  const b=LABS.find(x=>x.id===id); if(!b) return home();
+  const l=C.lectures.find(x=>x.id===b.lecture);
+  app.innerHTML=`<section class="band"><div class="crumb"><a href="#labs">Labs</a> / Lab ${b.id}</div>
+    <h1>Lab ${b.id}: ${esc(b.title)}</h1>
+    <p class="lede">Accompanies <a href="#lecture-${l.id}">Lecture ${l.id}: ${esc(l.title)}</a>. Framework: ${esc(b.fw)}.</p>
+    <div class="cols"><div class="panel"><h2>What you will do</h2><ol class="ex">${b.ex.map(e=>`<li>${esc(e)}</li>`).join("")}</ol>
+      <h3 style="margin-top:20px">Before you start</h3><p>${esc(b.needs)}</p>
+      ${(b.links||[]).map(k=>`<p><a href="${esc(k[1])}" target="_blank" rel="noopener">${esc(k[0])} ↗</a></p>`).join("")}
+      ${b.skip?`<div class="skip"><h3>${esc(b.skip.title)}</h3><p>${esc(b.skip.intro)}</p><ol class="ex">${b.skip.steps.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`:""}</div>
+    <div class="panel"><h2>Files</h2><ul class="files">${b.files.map(f=>`<li><span>${esc(f[0])}${f[2]?`<br><small>${esc(f[2])}</small>`:""}</span><span class="row"><a class="btn" href="${esc(f[1])}" download>Download</a>${f[1].endsWith(".ipynb")&&GITHUB?`<a class="btn primary" href="${esc(colab(f[1]))}" target="_blank" rel="noopener">Open in Colab</a>`:""}</span></li>`).join("")}</ul></div></div>
+  </section>`;
+}
+function lecturePage(id,start=0){
+  const L=C.lectures, l=L.find(x=>x.id===id); if(!l||l.soon) return home();
+  cur={lec:l,i:Math.min(start,l.slides.length-1)};
+  const prev=L.find(x=>x.id===id-1&&!x.soon), next=L.find(x=>x.id===id+1);
+  const S=l.summary;
+  app.innerHTML=`<section class="band"><div class="crumb"><a href="#">Lectures</a> / Lecture ${l.id}</div>
+    <h1>${esc(l.title)}</h1>
+    <div class="row" style="margin-top:16px"><a class="btn" href="${esc(l.pdf)}" download>Download slides (PDF)</a>${l.lab?`<a class="btn" href="#lab-${l.lab}">Go to Lab ${l.lab}</a>`:""}</div>
+    <div class="viewer" aria-label="Slide viewer">
+      <div class="stage"><img id="simg" alt=""></div>
+      <div class="vbar"><button class="btn" id="pv" aria-label="Previous slide">← Previous</button><span class="count" id="cnt"></span><button class="btn" id="nx" aria-label="Next slide">Next →</button></div>
+      <div class="strip" id="strip">${l.slides.map((s,i)=>`<button data-i="${i}" aria-label="Slide ${s.n}"><img src="${esc(s.img)}" alt="" loading="lazy"></button>`).join("")}</div>
+    </div>
+    <div class="cols">
+      <div>${S?`<div class="panel"><h2>Key ideas</h2>${S.lead?`<p>${esc(S.lead)}</p>`:""}<dl class="key">${S.pairs.map(p=>`<dt>${esc(p[0])}</dt><dd>${esc(p[1])}</dd>`).join("")}</dl></div>`:""}
+        <div class="panel" style="margin-top:${S?20:0}px"><h2>Topics in this lecture</h2><p class="note">Select a topic to jump to its first slide.</p><div class="chips">${l.topics.map(t=>`<button data-t="${esc(t)}">${esc(t)}</button>`).join("")}</div></div></div>
+      <div class="panel"><h2>Slide text</h2><p class="note">The text of the current slide, for searching, copying or screen readers.</p><div class="slidetext" id="stext"></div></div>
+    </div>
+    ${(l.code||[]).map(x=>`<section class="extra panel code" aria-label="Lecture code"><span class="tag">${esc(x.tag)}</span><h2>${esc(x.title)}</h2><p class="note">${esc(x.fw)}</p><p>${esc(x.desc)}</p>${x.credit?`<p class="note">${esc(x.credit[0])}: <a href="${esc(x.credit[1])}" target="_blank" rel="noopener">original tutorial ↗</a></p>`:""}<ol class="steps">${x.steps.map(t=>`<li>${esc(t)}</li>`).join("")}</ol>${x.figure?`<figure class="cfig"><a href="${esc(x.figure.src)}" target="_blank" rel="noopener"><img src="${esc(x.figure.src)}" alt="${esc(x.figure.alt)}" loading="lazy"></a><figcaption class="note">${esc(x.figure.caption)} Select to enlarge.</figcaption></figure>`:""}<div class="row" style="margin-top:14px">${GITHUB?`<a class="btn primary" href="${esc(colab(x.file))}" target="_blank" rel="noopener">Open in Colab</a>`:""}<a class="btn${GITHUB?"":" primary"}" href="${esc(x.file)}" download>Download notebook</a><span class="note">${esc(x.name)}</span></div>${(x.extra||[]).map(f=>`<div class="row" style="margin-top:8px"><a class="btn" href="${esc(f[1])}" download>${esc(f[0])}</a><span class="note">${esc(f[2])}</span></div>`).join("")}</section>`).join("")}
+    ${(l.extras||[]).map(x=>`<section class="extra panel" aria-label="Extra reading"><span class="tag">Extra reading</span><h2>${esc(x.title)}</h2><p class="note">${esc(x.by)}</p><p>${esc(x.desc)}</p><div class="chips">${x.topics.map(t=>`<span>${esc(t)}</span>`).join("")}</div><div class="row" style="margin-top:14px"><a class="btn primary" href="${esc(x.file)}" target="_blank" rel="noopener">Read the PDF</a><a class="btn" href="${esc(x.file)}" download>Download</a></div></section>`).join("")}
+    ${window.DEMOS&&DEMOS[l.id]?DEMOS[l.id].map((dm,k)=>`<section class="tryit" aria-label="Interactive demo"><h2><span>Try it:</span> ${esc(dm.title)}</h2><p class="note">${esc(dm.src||`Built on the example from ${dm.slides} of this lecture.`)}</p><div data-demo="${l.id}" data-k="${k}"></div></section>`).join(""):""}
+    <nav class="pager" aria-label="Lecture navigation">${prev?`<a href="#lecture-${prev.id}"><small>Previous</small>← ${esc(prev.title)}</a>`:"<span></span>"}${next?(next.soon?`<span class="note" style="text-align:right">Next: ${esc(next.title)}<br>coming soon</span>`:`<a href="#lecture-${next.id}" style="text-align:right"><small>Next</small>${esc(next.title)} →</a>`):""}</nav>
+  </section>`;
+  document.getElementById("pv").onclick=()=>show(cur.i-1);
+  document.getElementById("nx").onclick=()=>show(cur.i+1);
+  document.getElementById("strip").onclick=e=>{const b=e.target.closest("button[data-i]"); if(b) show(+b.dataset.i)};
+  app.querySelector(".chips").onclick=e=>{const b=e.target.closest("button[data-t]"); if(!b) return; const k=l.slides.findIndex(s=>s.title===b.dataset.t); if(k>=0){show(k);app.querySelector(".viewer").scrollIntoView({behavior:"smooth",block:"start"})}};
+  show(cur.i,true);
+  buildDemos();
+}
+const ICONS={
+ 1:'<rect x="8" y="14" width="36" height="24" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><path d="M16 26h20M26 16v20" stroke="var(--brick)" stroke-width="3"/>',
+ 2:'<path d="M6 10h12l8 12 8-12h12L34 26l12 16H34l-8-12-8 12H6l12-16z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="26" cy="26" r="4" fill="var(--brick)"/>',
+ 3:'<path d="M6 18h18M18 12l6 6-6 6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M46 34H28M34 28l-6 6 6 6" fill="none" stroke="var(--brick)" stroke-width="3"/>',
+ 4:'<g fill="currentColor">'+[0,1,2,3].map(r=>[0,1,2,3].map(c=>`<rect x="${8+c*10}" y="${8+r*10}" width="8" height="8" rx="1" opacity="${[.2,.9,.3,.5,.4,.2,1,.3,.9,.3,.2,.6,.3,.5,.4,.2][r*4+c]}"/>`).join("")).join("")+'</g>',
+ 5:'<g fill="none" stroke="currentColor" stroke-width="3">'+[0,1,2,3].map(i=>`<rect x="${4+i*11}" y="20" width="9" height="12" rx="2"/>`).join("")+'</g><path d="M8 40h36" stroke="var(--brick)" stroke-width="3"/>',
+ 6:'<rect x="8" y="8" width="22" height="28" rx="2" fill="none" stroke="currentColor" stroke-width="3"/><path d="M13 16h12M13 22h12M13 28h8" stroke="currentColor" stroke-width="2"/><circle cx="34" cy="32" r="8" fill="none" stroke="var(--brick)" stroke-width="3"/><path d="M40 38l6 6" stroke="var(--brick)" stroke-width="3"/>',
+ 7:'<g fill="currentColor">'+Array.from({length:22},(_,i)=>`<circle cx="${8+((i*17)%36)}" cy="${8+((i*29)%36)}" r="${1.5+(i%3)}" opacity="${.3+(i%4)*.18}"/>`).join("")+'</g>',
+ 8:'<path d="M26 6v40M10 14h32M10 14l-6 14h12zM42 14l-6 14h12z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>'
+};
+function pathHTML(L){
+  const keep=L.filter(l=>l.id>=2&&l.id<=7);
+  return `<ol class="path" aria-label="Learning path">${keep.map(l=>`<li class="${l.soon?"soon":""}">${l.soon?`<div class="a" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 0 8px">`:`<a href="#lecture-${l.id}">`}<span class="ic"><svg viewBox="0 0 52 52" aria-hidden="true">${ICONS[l.id]}</svg></span><b>${esc(l.short)}</b><small>${l.soon?"coming soon":"Lecture "+l.id}</small>${l.soon?"</div>":"</a>"}</li>`).join("")}</ol>`;
+}
+function buildDemos(){app.querySelectorAll("[data-demo]").forEach(d=>DEMOS[+d.dataset.demo][+d.dataset.k].build(d,C))}
+function playPage(){
+  const ids=Object.keys(window.DEMOS||{}).map(Number);
+  app.innerHTML=`<section class="band"><h1>Playground</h1><p class="lede">Interactive versions of examples from the slides, organised by lecture. Pick a lecture to start.</p>
+  <div class="pcards">${ids.map(i=>{const l=C.lectures.find(x=>x.id===i);return `<a class="pcard panel" href="#play-${i}"><span class="pnum">${i}</span><span><b>${esc(l.title)}</b><ul>${DEMOS[i].map(d=>`<li>${esc(d.title)}</li>`).join("")}</ul></span><span class="pgo">${DEMOS[i].length} demo${DEMOS[i].length>1?"s":""} →</span></a>`}).join("")}</div></section>`;
+}
+function playLecture(i,k=0){
+  const ids=Object.keys(window.DEMOS||{}).map(Number),D=DEMOS[i];if(!D)return playPage();
+  const l=C.lectures.find(x=>x.id===i);k=Math.min(k,D.length-1);
+  const pi=ids.indexOf(i),prev=ids[pi-1],next=ids[pi+1];
+  app.innerHTML=`<section class="band"><div class="crumb"><a href="#playground">Playground</a> / Lecture ${i}</div>
+  <nav class="row seg ltabs" aria-label="Lectures">${ids.map(j=>`<a class="btn${j===i?" on":""}" href="#play-${j}" ${j===i?'aria-current="page"':""}>${j}. ${esc(C.lectures.find(x=>x.id===j).short)}</a>`).join("")}</nav>
+  <h1 style="margin-top:22px">${esc(l.title)}</h1>
+  <p class="lede">${D.length>1?`${D.length} demos for this lecture. Choose one below.`:"One demo for this lecture."} <a href="#lecture-${i}">Open the lecture slides</a>.</p>
+  ${D.length>1?`<div class="row seg dtabs" role="tablist" style="margin-top:18px">${D.map((d,j)=>`<button type="button" class="btn${j===k?" on":""}" role="tab" aria-selected="${j===k}" data-k="${j}">${esc(d.title.split(":")[0])}</button>`).join("")}</div>`:""}
+  <section class="tryit" style="margin-top:18px"><h2>${esc(D[k].title)}</h2><p class="note">${esc(D[k].src||`Built on the example from ${D[k].slides} of ${l.title}.`)}</p><div data-demo="${i}" data-k="${k}"></div></section>
+  <nav class="pager" aria-label="Playground navigation">${prev?`<a href="#play-${prev}"><small>Previous lecture</small>← ${esc(C.lectures.find(x=>x.id===prev).title)}</a>`:"<span></span>"}${next?`<a href="#play-${next}" style="text-align:right"><small>Next lecture</small>${esc(C.lectures.find(x=>x.id===next).title)} →</a>`:""}</nav></section>`;
+  buildDemos();
+  const dt=app.querySelector(".dtabs");if(dt)dt.onclick=e=>{const b=e.target.closest("button[data-k]");if(b){playLecture(i,+b.dataset.k);app.querySelector(".dtabs").scrollIntoView({block:"nearest"})}};
+}
+function show(i,first){
+  const l=cur.lec; if(!l) return; i=Math.max(0,Math.min(l.slides.length-1,i)); cur.i=i;
+  const s=l.slides[i], img=document.getElementById("simg");
+  img.classList.add("fade"); img.onload=()=>img.classList.remove("fade");
+  img.src=s.img; img.alt=`Lecture ${l.id}, slide ${s.n}: ${s.title}`;
+  document.getElementById("cnt").textContent=`${i+1} / ${l.slides.length}`;
+  document.getElementById("stext").textContent=s.text||"(This slide has no text, it is mainly a figure.)";
+  document.getElementById("pv").disabled=i===0; document.getElementById("nx").disabled=i===l.slides.length-1;
+  const strip=document.getElementById("strip");
+  strip.querySelectorAll("button").forEach((b,k)=>k===i?b.setAttribute("aria-current","true"):b.removeAttribute("aria-current"));
+  const b=strip.children[i]; if(b) strip.scrollTo({left:b.offsetLeft-strip.clientWidth/2+b.clientWidth/2,behavior:first?"auto":"smooth"});
+  if(l.slides[i+1]) new Image().src=l.slides[i+1].img;
+}
+document.addEventListener("keydown",e=>{
+  if(!cur.lec||!document.getElementById("simg")||/input|textarea/i.test(e.target.tagName)) return;
+  if(e.key==="ArrowRight"){show(cur.i+1);e.preventDefault()} if(e.key==="ArrowLeft"){show(cur.i-1);e.preventDefault()}
+});
+let pendingSlide=0;
+app.addEventListener("click",e=>{
+  const r=e.target.closest("a.res"); if(r) pendingSlide=+r.dataset.slide||0;
+  const tr=e.target.closest("tr[data-go]"); if(tr&&!e.target.closest("a")) location.hash=tr.dataset.go;
+});
+function route(){
+  const h=location.hash.slice(1); cur={lec:null,i:0};
+  document.querySelectorAll("nav.main a").forEach(a=>a.removeAttribute("aria-current"));
+  const mark=n=>document.querySelector(`nav.main a[data-nav="${n}"]`)?.setAttribute("aria-current","page");
+  let m;
+  if((m=h.match(/^lecture-(\d+)$/))){mark("home");lecturePage(+m[1],pendingSlide)}
+  else if((m=h.match(/^lab-(\d+)$/))){mark("labs");labPage(+m[1])}
+  else if(h==="labs"){mark("labs");labsPage()}
+  else if(h==="search"){mark("search");searchPage()}
+  else if(h==="playground"){mark("playground");playPage()}
+  else if((m=h.match(/^play-(\d+)$/))){mark("playground");playLecture(+m[1])}
+  else{mark("home");home()}
+  pendingSlide=0; window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
+const R=document.documentElement,tt=document.getElementById("tt");
+try{const t=localStorage.getItem("genai-theme");if(t)R.dataset.theme=t}catch(e){}
+const isDark=()=>R.dataset.theme?R.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
+const ttLabel=()=>{tt.innerHTML=isDark()?'☀<span class="tl"> Light</span>':'☾<span class="tl"> Dark</span>'};ttLabel();
+tt.onclick=()=>{R.dataset.theme=isDark()?"light":"dark";try{localStorage.setItem("genai-theme",R.dataset.theme)}catch(e){}ttLabel();if(C)buildDemos()};
+fetch("data/course.json").then(r=>r.json()).then(d=>{C=d;route()}).catch(()=>{app.innerHTML='<p class="band">The course data could not be loaded. If you opened this file directly from your computer, serve the folder with a web server (for example: python -m http.server) or open the published site.</p>'});
+}
+</script>
+</body>
+</html>
