@@ -92,6 +92,40 @@ ol.ex{margin:10px 0 0;padding-left:20px}.skip{margin-top:22px;padding:16px;borde
 .note{font-size:14px;color:var(--mute)}
 footer{border-top:2px solid var(--rule);margin-top:40px;padding:20px 0 40px;font-size:14px;color:var(--mute)}
 @media(max-width:600px){.syl thead{display:none}.syl tr{display:grid;grid-template-columns:52px minmax(0,1fr)}.syl td{border:0}.syl tr{border-bottom:1px solid var(--hair)}.syl .num{font-size:26px;width:auto;grid-row:span 2}.syl .r{text-align:left;padding-top:0}.res{grid-template-columns:84px minmax(0,1fr)}.res img{width:84px}}
+/* slide tutor */
+.vbar .gt-explain{background:var(--brick);border-color:var(--brick);color:#fff}
+.gt-fab{position:fixed;right:18px;bottom:18px;z-index:50;min-height:52px;padding:0 20px;border-radius:26px;border:0;background:var(--brick);color:#fff;font:inherit;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
+.gt-open .gt-fab{display:none}
+.gt-panel{position:fixed;top:0;right:0;bottom:0;z-index:60;width:min(440px,100vw);display:flex;flex-direction:column;background:var(--panel);color:var(--ink);border-left:2px solid var(--rule);box-shadow:-8px 0 30px rgba(0,0,0,.2)}
+@media(min-width:1100px){.gt-open body{padding-right:440px}}
+.gt-head{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:2px solid var(--rule)}
+.gt-head div{flex:1}.gt-head small{color:var(--mute);font-size:13px}
+.gt-ib{min-height:40px;min-width:40px;border:1px solid var(--hair);border-radius:6px;background:transparent;color:var(--ink);font:inherit;font-size:14px;cursor:pointer;padding:0 10px}
+.gt-settings{padding:14px 16px;overflow:auto;flex:1}.gt-settings h4{margin:14px 0 6px;font-size:16px}
+.gt-settings label{display:grid;gap:4px;font-size:14px;color:var(--mute);margin:10px 0}
+.gt-settings select,.gt-settings input[type=password],.gt-settings input[type=text]{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:2px solid var(--rule);border-radius:6px;background:var(--panel);color:var(--ink);width:100%}
+.gt-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.gt-row input{flex:1}
+.gt-chk{display:flex!important;grid-auto-flow:column;align-items:center;gap:8px!important;color:var(--ink)!important}.gt-chk input{width:20px;height:20px;accent-color:var(--brick)}
+.gt-btn{min-height:44px;padding:0 14px;border-radius:6px;border:2px solid var(--rule);background:var(--panel);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.gt-pri{background:var(--brick);border-color:var(--brick);color:#fff}
+.gt-small{font-size:14px;color:var(--mute)}.gt-steps{font-size:14px;padding-left:20px;margin:6px 0}
+.gt-msg{font-size:14px;font-weight:600;color:var(--brick);min-height:1.2em}
+.gt-seg{display:flex;flex-wrap:wrap;gap:6px}.gt-seg button{font:inherit;font-size:14px;min-height:40px;padding:0 12px;border:2px solid var(--rule);border-radius:6px;background:transparent;color:var(--ink);cursor:pointer}.gt-seg button.on{background:var(--ink);color:var(--bg)}
+.gt-chat{display:flex;flex-direction:column;flex:1;min-height:0}
+.gt-log{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.gt-m{max-width:94%;padding:10px 12px;border-radius:10px;font-size:15px;line-height:1.5}
+.gt-m p{margin:0 0 8px}.gt-m p:last-child{margin-bottom:0}.gt-m ul,.gt-m ol{margin:4px 0 8px;padding-left:20px}.gt-m h5{margin:8px 0 4px;font-size:15px}
+.gt-m pre{background:var(--bg);padding:10px;border-radius:6px;overflow:auto;font-size:13px}.gt-m code{font-size:13px}
+.gt-user{align-self:flex-end;background:var(--ink);color:var(--bg)}
+.gt-bot{align-self:flex-start;background:var(--bg);border:1px solid var(--hair)}
+.gt-cite{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:10px;background:var(--brickbg);color:var(--brick);text-decoration:none;white-space:nowrap}
+.gt-src{margin-top:8px;padding-top:8px;border-top:1px solid var(--hair);font-size:13px;color:var(--mute)}
+.gt-err{color:var(--brick);font-weight:600}.gt-dots{color:var(--mute)}
+.gt-quick{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 8px}.gt-quick button{font:inherit;font-size:13px;min-height:34px;padding:0 10px;border:1px solid var(--brick);border-radius:16px;background:transparent;color:var(--brick);cursor:pointer}
+.gt-form{display:flex;gap:8px;padding:10px 16px;border-top:1px solid var(--hair)}
+.gt-form textarea{flex:1;font:inherit;font-size:16px;padding:8px 10px;border:2px solid var(--rule);border-radius:6px;background:var(--panel);color:var(--ink);resize:none}
+.gt-foot{font-size:12px;color:var(--mute);margin:0;padding:0 16px 12px}
+@media(max-width:600px){.vbar .gt-explain{order:3;flex-basis:100%;justify-content:center}}
 /* theme toggle */
 @media(max-width:600px){.brand{order:-2;font-size:14px}.tt{order:-1;padding:0 10px}.tt .tl{display:none}nav.main a{padding:10px 8px}}
 .tt{min-height:44px;min-width:44px;border:2px solid var(--rule);border-radius:6px;background:var(--panel);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;padding:0 12px}
@@ -191,10 +225,11 @@ table.et{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;f
 <footer><div class="wrap">Slides and lab material by Dr. Amir Yavariabdi, Blekinge Institute of Technology. Course DV2658 Generative AI.</div></footer>
 
 <script src="demos.js"></script>
+<script src="tutor.js" defer></script>
 <script>
 {
 /* Set to "owner/repo/branch" once the site is on GitHub to show "Open in Colab" buttons. */
-const GITHUB = "";
+const GITHUB = "ayavariabdi/genai-course/main";
 
 const LABS = [
   {id:1, lecture:2, title:"Variational Autoencoders", fw:"TensorFlow / Keras",
@@ -300,7 +335,7 @@ function lecturePage(id,start=0){
     <div class="row" style="margin-top:16px"><a class="btn" href="${esc(l.pdf)}" download>Download slides (PDF)</a>${l.lab?`<a class="btn" href="#lab-${l.lab}">Go to Lab ${l.lab}</a>`:""}</div>
     <div class="viewer" aria-label="Slide viewer">
       <div class="stage"><img id="simg" alt=""></div>
-      <div class="vbar"><button class="btn" id="pv" aria-label="Previous slide">← Previous</button><span class="count" id="cnt"></span><button class="btn" id="nx" aria-label="Next slide">Next →</button></div>
+      <div class="vbar"><button class="btn" id="pv" aria-label="Previous slide">← Previous</button><span class="count" id="cnt"></span><button class="btn gt-explain" id="gtx" type="button">Explain this slide</button><button class="btn" id="nx" aria-label="Next slide">Next →</button></div>
       <div class="strip" id="strip">${l.slides.map((s,i)=>`<button data-i="${i}" aria-label="Slide ${s.n}"><img src="${esc(s.img)}" alt="" loading="lazy"></button>`).join("")}</div>
     </div>
     <div class="cols">
@@ -314,6 +349,7 @@ function lecturePage(id,start=0){
     <nav class="pager" aria-label="Lecture navigation">${prev?`<a href="#lecture-${prev.id}"><small>Previous</small>← ${esc(prev.title)}</a>`:"<span></span>"}${next?(next.soon?`<span class="note" style="text-align:right">Next: ${esc(next.title)}<br>coming soon</span>`:`<a href="#lecture-${next.id}" style="text-align:right"><small>Next</small>${esc(next.title)} →</a>`):""}</nav>
   </section>`;
   document.getElementById("pv").onclick=()=>show(cur.i-1);
+  document.getElementById("gtx").onclick=()=>window.Tutor&&window.Tutor.explainSlide();
   document.getElementById("nx").onclick=()=>show(cur.i+1);
   document.getElementById("strip").onclick=e=>{const b=e.target.closest("button[data-i]"); if(b) show(+b.dataset.i)};
   app.querySelector(".chips").onclick=e=>{const b=e.target.closest("button[data-t]"); if(!b) return; const k=l.slides.findIndex(s=>s.title===b.dataset.t); if(k>=0){show(k);app.querySelector(".viewer").scrollIntoView({behavior:"smooth",block:"start"})}};
@@ -391,6 +427,10 @@ function route(){
   pendingSlide=0; window.scrollTo(0,0);
 }
 window.addEventListener("hashchange",route);
+window.GT_CTX=()=>{if(!cur.lec||!document.getElementById("simg"))return null;const s=cur.lec.slides[cur.i];return {lecture:cur.lec.id,slide:s.n,title:s.title,img:s.img}};
+window.GT_GO=(lid,n)=>{const L=C&&C.lectures.find(x=>x.id===lid);if(!L||!L.slides)return;const k=Math.max(0,L.slides.findIndex(s=>s.n===n));
+  if(cur.lec&&cur.lec.id===lid&&document.getElementById("simg")){show(k);document.querySelector(".viewer").scrollIntoView({behavior:"smooth",block:"start"})}
+  else{pendingSlide=k;location.hash="lecture-"+lid}};
 const R=document.documentElement,tt=document.getElementById("tt");
 try{const t=localStorage.getItem("genai-theme");if(t)R.dataset.theme=t}catch(e){}
 const isDark=()=>R.dataset.theme?R.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
