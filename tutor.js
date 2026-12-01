@@ -68,8 +68,9 @@ Rules:
 3. After each sentence or bullet that uses a slide, cite it with its tag exactly as given, for example [L4 S25] or [L2 R3].
 4. Level: ${LEVELS[st.level][1]}
 5. Write the whole answer in ${lang}. Keep standard technical terms (for example encoder, attention, loss, latent space) in English${st.lang==="en"?"":`, with a short ${lang} translation in parentheses the first time each appears`}.
-6. Code: only show or explain code that appears in the slides. If the student asks for code that is not on the slides, say that the slides do not contain it and, if a notebook for the lecture is listed, point to that notebook by name.
-7. Keep it short and clear: short paragraphs or bullets, no long introductions. End with one line that starts with “${{en:"In short:",tr:"Kısaca:",sv:"Kort sagt:"}[st.lang]}”.`;
+6. Code: only show or explain code that appears in the slides. Mention a lecture notebook only when the student explicitly asks for code, and then only say that the slides do not contain that code and that the lecture's notebooks may help; never claim a notebook covers a topic.
+7. Formulas: copy them as they appear on the slide, written with LaTeX between $…$ (inline) or $$…$$ (on their own line), and explain each symbol in words.
+8. Keep it short and clear: short paragraphs or bullets, no long introductions. End with one line that starts with “${{en:"In short:",tr:"Kısaca:",sv:"Kort sagt:"}[st.lang]}”.`;
 }
 
 /* ---------- providers ---------- */
@@ -125,8 +126,11 @@ async function* ask(userText,ctxText,img,signal){
 
 /* ---------- rendering (safe mini-markdown + slide links) ---------- */
 function md(src){
-  const blocks=[];let s=String(src).replace(/```(\w*)\n?([\s\S]*?)(```|$)/g,(m,l,c)=>{blocks.push(`<pre><code>${esc(c.replace(/\n$/,""))}</code></pre>`);return `\u0000${blocks.length-1}\u0000`});
+  const blocks=[];let s=String(src).replace(/\$\$([\s\S]+?)\$\$/g,(m,x)=>{blocks.push(`<div class="gt-math" data-tex="${esc(x.trim())}" data-d="1">${esc(x.trim())}</div>`);return `\u0000${blocks.length-1}\u0000`})
+    .replace(/\$([^$\n]+?)\$/g,(m,x)=>{blocks.push(`<span class="gt-math" data-tex="${esc(x.trim())}">${esc(x.trim())}</span>`);return `\u0000${blocks.length-1}\u0000`});
+  s=s.replace(/```(\w*)\n?([\s\S]*?)(```|$)/g,(m,l,c)=>{blocks.push(`<pre><code>${esc(c.replace(/\n$/,""))}</code></pre>`);return `\u0000${blocks.length-1}\u0000`});
   s=esc(s).replace(/`([^`\n]+)`/g,"<code>$1</code>").replace(/\*\*([^*\n]+)\*\*/g,"<strong>$1</strong>").replace(/(^|[^*])\*([^*\n]+)\*/g,"$1<em>$2</em>");
+  s=s.replace(/\[((?:L\d+ [SR]\d+\s*[,;]\s*)+L\d+ [SR]\d+)\]/g,(m,g)=>g.split(/\s*[,;]\s*/).map(x=>"["+x+"]").join(" "));
   s=s.replace(/\[L(\d+) ([SR])(\d+)\]/g,(m,l,k,n)=>`<a class="gt-cite" href="#lecture-${l}" data-l="${l}" data-k="${k}" data-n="${n}">${k==="S"?`L${l} · slide ${n}`:`L${l} · reading p.${n}`}</a>`);
   const lines=s.split("\n"),out=[];let list=null;
   const close=()=>{if(list){out.push(`</${list}>`);list=null}};
@@ -141,6 +145,11 @@ function md(src){
   close();
   return out.join("").replace(/\u0000(\d+)\u0000/g,(m,i)=>blocks[+i]).replace(/<p>(<pre>[\s\S]*?<\/pre>)<\/p>/g,"$1");
 }
+
+let KTX=null;
+function katexReady(){if(KTX)return KTX;KTX=new Promise((res,rej)=>{const l=document.createElement("link");l.rel="stylesheet";l.href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css";document.head.append(l);
+  const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js";sc.onload=()=>res(window.katex);sc.onerror=()=>rej();document.head.append(sc)});return KTX}
+async function renderMath(el){const ms=el.querySelectorAll(".gt-math");if(!ms.length)return;try{const k=await katexReady();ms.forEach(m=>{try{k.render(m.dataset.tex.replace(/&amp;/g,"&"),m,{displayMode:!!m.dataset.d,throwOnError:false})}catch(e){}})}catch(e){}}
 
 /* ---------- UI ---------- */
 const ui=document.createElement("div");
@@ -232,7 +241,7 @@ async function send(question,label){
     const img=c&&c.lecture&&c.img?await slideImage(c.img):null;
     for await(const t of ask(question,text,img,st.ctrl.signal)){full+=t;bot.innerHTML=md(full);log.scrollTop=log.scrollHeight}
     if(!full.trim())full="I could not produce an answer. Try again, or choose another model in Settings.";
-    bot.innerHTML=md(full);
+    bot.innerHTML=md(full);renderMath(bot);
     const cited=new Set((full.match(/\[L\d+ [SR]\d+\]/g)||[]));
     const src=used.filter(r=>cited.has(tag(r)));
     if(src.length){const s=document.createElement("div");s.className="gt-src";s.innerHTML="Sources: "+md(src.map(tag).join(" ")).replace(/^<p>|<\/p>$/g,"");bot.append(s)}
