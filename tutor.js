@@ -155,7 +155,7 @@ async function renderMath(el){const ms=el.querySelectorAll(".gt-math");if(!ms.le
 const ui=document.createElement("div");
 ui.innerHTML=`<button class="gt-fab" type="button" aria-haspopup="dialog" aria-controls="gt-panel">Ask the tutor</button>
 <aside class="gt-panel" id="gt-panel" role="dialog" aria-label="Slide tutor" hidden>
-  <header class="gt-head"><div><strong>Slide tutor</strong><small id="gt-sub"></small></div><button type="button" class="gt-ib" id="gt-set" aria-label="Settings">Settings</button><button type="button" class="gt-ib" id="gt-x" aria-label="Close tutor">✕</button></header>
+  <header class="gt-head"><div><strong>Slide tutor</strong><small id="gt-sub"></small></div><button type="button" class="gt-ib" id="gt-new" title="Clear this chat and start again">New chat</button><button type="button" class="gt-ib" id="gt-set" aria-label="Settings">Settings</button><button type="button" class="gt-ib" id="gt-x" aria-label="Close tutor">✕</button></header>
   <section class="gt-settings" id="gt-settings" hidden>
     <h4>1. Your free API key</h4>
     <p class="gt-small">The tutor runs on a free AI service using <b>your own key</b>. The key is sent only from your browser to the provider; this website never receives it.</p>
@@ -200,6 +200,7 @@ function addMsg(who,html,raw){const d=document.createElement("div");d.className=
 
 $(".gt-fab").onclick=()=>P.hidden?open():close();
 $("#gt-x").onclick=close;
+$("#gt-new").onclick=()=>{if(st.busy&&st.ctrl)st.ctrl.abort();st.hist=[];log.innerHTML="";showSettings(!st.key);if(st.key)hello();$("#gt-q").value="";$("#gt-q").focus()};
 $("#gt-set").onclick=()=>showSettings($("#gt-settings").hidden);
 $("#gt-prov").onchange=e=>{st.prov=e.target.value;st.model="";st.key=st.prov===LS.get("prov")?(LS.get("key")||""):"";fillSettings()};
 $("#gt-show").onclick=()=>{const k=$("#gt-key");k.type=k.type==="password"?"text":"password";$("#gt-show").textContent=k.type==="password"?"Show":"Hide"};
