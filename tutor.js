@@ -255,3 +255,4 @@ async function send(question,label){
 }
 window.Tutor={open,explainSlide:()=>{open();if(st.key&&st.model){showSettings(false);send(null,"Explain this slide")}}};
 })();
+ 
