@@ -15,7 +15,7 @@ A static website: no server or database needed. It works on GitHub Pages, a univ
 - `labdata/lab2/`: saved SeqGAN weights for Lab 2 (two zips of about 85 MB each, so learners can skip training)
 
 ##  GitHub Pages (free, public)
- https://amir.yavariabdi.github.io/genai-course/
+ https://ayavariabdi.github.io/genai-course/
 
 ## Turn on the "Open in Colab" buttons
 
