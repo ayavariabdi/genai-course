@@ -15,6 +15,75 @@ function slider(label,min,max,step,val,fmt=f2){
 function onResize(node,fn){const ro=new ResizeObserver(()=>fn());ro.observe(node);return ro}
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
+
+/* ---------- Lecture 7: forward diffusion with the linear schedule ---------- */
+function fwd(host){
+  host.innerHTML="";
+  const T=1000,b1=1e-4,bT=0.02,beta=[],abar=[];let p=1;
+  for(let t=1;t<=T;t++){const b=b1+(bT-b1)*(t-1)/(T-1);beta[t]=b;p*=1-b;abar[t]=p}abar[0]=1;beta[0]=0;
+  const N=64;let x0=new Float32Array(N*N),eps=new Float32Array(N*N),seed=7;
+  const rng=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let r=Math.imul(seed^seed>>>15,1|seed);r=r+Math.imul(r^r>>>7,61|r)^r;return ((r^r>>>14)>>>0)/4294967296};
+  const gauss=()=>{const u=1-rng(),v=rng();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+  const newNoise=()=>{for(let i=0;i<N*N;i++)eps[i]=gauss()};
+  function fromCanvas(draw){const c=document.createElement("canvas");c.width=c.height=N;const g=c.getContext("2d");g.fillStyle="#000";g.fillRect(0,0,N,N);draw(g);
+    const d=g.getImageData(0,0,N,N).data;for(let i=0;i<N*N;i++){const v=(d[4*i]*.299+d[4*i+1]*.587+d[4*i+2]*.114)/255;x0[i]=v*2-1}}
+  const presets={
+    digit:g=>{g.fillStyle="#fff";g.font="bold 54px Arial, sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText("7",N/2,N/2+3)},
+    smile:g=>{g.strokeStyle="#fff";g.fillStyle="#fff";g.lineWidth=5;g.beginPath();g.arc(32,32,24,0,7);g.stroke();g.beginPath();g.arc(23,25,4,0,7);g.arc(41,25,4,0,7);g.fill();g.beginPath();g.arc(32,34,13,.2,Math.PI-.2);g.stroke()},
+    shapes:g=>{g.fillStyle="#fff";g.fillRect(8,8,20,20);g.beginPath();g.arc(44,44,12,0,7);g.fill();g.fillStyle="#888";g.beginPath();g.moveTo(42,8);g.lineTo(58,28);g.lineTo(26,28);g.fill()}
+  };
+  const root=h(`<div class="dm"><div class="dm-2">
+    <div class="panel-in"><h4>Step t and the image</h4>
+      <div class="inl"><label>Step t (0–1000)<input type="number" id="ft" min="0" max="1000" value="250"></label></div>
+      <div class="fsl"></div>
+      <div class="row seg" id="fjump">${[0,50,100,250,500,750,1000].map(t=>`<button type="button" class="btn" data-t="${t}">${t}</button>`).join("")}</div>
+      <p class="note" style="margin-top:12px">Image x₀:</p>
+      <div class="row seg" id="fimg"><button type="button" class="btn on" data-p="digit">Digit 7</button><button type="button" class="btn" data-p="smile">Smiley</button><button type="button" class="btn" data-p="shapes">Shapes</button><label class="btn" style="cursor:pointer">Your image<input type="file" accept="image/*" id="fup" hidden></label></div>
+      <div class="row"><button type="button" class="btn" id="fnew">New noise ε</button></div>
+      <p class="note">ε is drawn once and reused for every t, exactly as in the shortcut formula.</p></div>
+    <div class="panel-in"><h4>x₀ → x<sub>t</sub></h4>
+      <div class="fimgs"><figure><canvas id="fc0" width="64" height="64"></canvas><figcaption>x₀ (clean)</figcaption></figure><span class="fop">+</span><figure><canvas id="fce" width="64" height="64"></canvas><figcaption>ε (noise)</figcaption></figure><span class="fop">=</span><figure class="big"><canvas id="fct" width="64" height="64"></canvas><figcaption id="fcap">x<sub>t</sub></figcaption></figure></div>
+      <p class="dm-eq" id="feq"></p></div></div>
+    <div class="dm-2"><div class="panel-in"><h4>Linear schedule: β<sub>t</sub> grows from 0.0001 to 0.02</h4><div class="fig fchart"><svg id="fsb" aria-label="Beta schedule"></svg></div></div>
+      <div class="panel-in"><h4>How much image and noise are in x<sub>t</sub></h4><div class="fig fchart"><svg id="fsw" aria-label="Signal and noise weights"></svg></div></div></div>
+    <div class="panel-in"><h4>The same image along the forward process</h4><div class="fstrip" id="fstrip"></div><p class="note">Select a step to jump to it. Details disappear first, then shapes, until only noise is left.</p></div></div>`);
+  const $=s=>root.querySelector(s);
+  const sl=slider("Step t",0,1000,1,250,x=>String(x));$(".fsl").append(sl.n);
+  function paint(cv,arr){const g=cv.getContext("2d"),im=g.createImageData(N,N);for(let i=0;i<N*N;i++){const v=Math.max(0,Math.min(255,Math.round((arr[i]+1)/2*255)));im.data[4*i]=im.data[4*i+1]=im.data[4*i+2]=v;im.data[4*i+3]=255}g.putImageData(im,0,0)}
+  const xt=t=>{const a=Math.sqrt(abar[t]),b=Math.sqrt(1-abar[t]),o=new Float32Array(N*N);for(let i=0;i<N*N;i++)o[i]=a*x0[i]+b*eps[i];return o};
+  function chart(svg,series,t,ymax,fmtY){const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const L=44,R=12,Tp=10,B=26,X=v=>L+v/T*(W-L-R),Y=v=>H-B-v/ymax*(H-B-Tp);
+    const mu=css("--mute"),hair=css("--hair"),br=css("--brick"),ink=css("--ink");
+    let g=`<line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="${hair}"/>`;
+    for(const v of [0,ymax/2,ymax])g+=`<text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="${mu}">${fmtY(v)}</text><line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${hair}" stroke-dasharray="2 4"/>`;
+    for(const v of [0,250,500,750,1000])g+=`<text x="${X(v)}" y="${H-8}" text-anchor="middle" font-size="11" fill="${mu}">${v}</text>`;
+    series.forEach(([f,col,lab],k)=>{let d="";for(let s=0;s<=T;s+=5)d+=(s?"L":"M")+X(s).toFixed(1)+","+Y(f(s)).toFixed(1);g+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="2.5"/><text x="${W-R}" y="${Tp+12+k*15}" text-anchor="end" font-size="12" font-weight="600" fill="${col}">${lab}</text>`});
+    g+=`<line x1="${X(t)}" x2="${X(t)}" y1="${Tp}" y2="${H-B}" stroke="${ink}" stroke-width="1.5"/>`;
+    series.forEach(([f,col])=>{g+=`<circle cx="${X(t)}" cy="${Y(f(t))}" r="5" fill="${col}" stroke="${css("--panel")}" stroke-width="2"/>`});
+    svg.innerHTML=g}
+  function charts(){const t=sl.v;
+    chart($("#fsb"),[[s=>beta[s],css("--brick"),"βₜ"]],t,0.02,v=>v.toFixed(v?3:0));
+    chart($("#fsw"),[[s=>Math.sqrt(abar[s]),css("--ink"),"√ᾱₜ (image weight)"],[s=>Math.sqrt(1-abar[s]),css("--brick"),"√(1−ᾱₜ) (noise weight)"]],t,1,v=>v.toFixed(1))}
+  function strip(){$("#fstrip").innerHTML=[0,50,100,250,500,750,1000].map(t=>`<button type="button" data-t="${t}" class="${t===sl.v?"on":""}"><canvas width="64" height="64"></canvas><span>t = ${t}<br>ᾱ = ${abar[t].toFixed(3)}</span></button>`).join("");
+    $("#fstrip").querySelectorAll("canvas").forEach((cv,k)=>paint(cv,xt([0,50,100,250,500,750,1000][k])))}
+  function upd(){let t=Math.round(sl.v);$("#ft").value=t;
+    paint($("#fc0"),x0);paint($("#fce"),eps);paint($("#fct"),xt(t));
+    $("#fcap").innerHTML=`x<sub>${t}</sub>`;
+    const a=abar[t];
+    $("#feq").innerHTML=`βₜ = ${t?beta[t].toFixed(5):"—"} &nbsp; αₜ = 1 − βₜ = ${t?(1-beta[t]).toFixed(5):"—"} &nbsp; ᾱₜ = ${a.toFixed(3)}<br>x<sub>${t}</sub> = <strong>${Math.sqrt(a).toFixed(3)}</strong> · x₀ + <strong>${Math.sqrt(1-a).toFixed(3)}</strong> · ε<br><span class="note">${a>.8?"The image is still clearly visible.":a>.3?"Noise is now comparable to the image; fine details are gone.":a>.02?"Only a faint trace of the shape is left.":"Almost pure Gaussian noise: no structure is left."}</span>`;
+    $("#fjump").querySelectorAll("button").forEach(b=>b.classList.toggle("on",+b.dataset.t===t));
+    $("#fstrip").querySelectorAll("button").forEach(b=>b.classList.toggle("on",+b.dataset.t===t));
+    charts()}
+  sl.i.addEventListener("input",upd);
+  $("#ft").addEventListener("input",()=>{const v=Math.max(0,Math.min(1000,Math.round(+$("#ft").value||0)));sl.v=v;upd()});
+  const jump=e=>{const b=e.target.closest("button[data-t]");if(b){sl.v=+b.dataset.t;upd()}};
+  $("#fjump").onclick=jump;$("#fstrip").onclick=jump;
+  $("#fimg").onclick=e=>{const b=e.target.closest("button[data-p]");if(!b)return;$("#fimg").querySelectorAll(".btn").forEach(x=>x.classList.toggle("on",x===b));fromCanvas(presets[b.dataset.p]);strip();upd()};
+  $("#fup").onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{fromCanvas(g=>{const s=Math.min(img.width,img.height);g.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,N,N)});URL.revokeObjectURL(img.src);$("#fimg").querySelectorAll(".btn").forEach(x=>x.classList.toggle("on",x.tagName==="LABEL"));strip();upd()};img.src=URL.createObjectURL(f)};
+  $("#fnew").onclick=()=>{seed=(Math.random()*1e9)|0;newNoise();strip();upd()};
+  host.append(root);fromCanvas(presets.digit);newNoise();strip();upd();
+  onResize($("#fsb"),charts);
+}
+
 /* ---------- Lecture 2: reparameterization trick ---------- */
 function vae(host){
   host.innerHTML="";
@@ -427,6 +496,7 @@ window.DEMOS=(o=>{for(const k in o)if(!Array.isArray(o[k]))o[k]=[o[k]];return o}
   3:{title:"A tiny GAN with 2 × 2 pixel faces",slides:"slides 16–20",build:gan},
   4:[{title:"Word embeddings: king − man + woman",slides:"slide 13",build:emb},{title:"Self-attention weights",slides:"slides 21–23",build:attn},{title:"Temperature: from probabilities to generated text",src:"A tiny counting model, plus a real small LLM that runs in your browser. Temperature is defined in Lecture 1, slide 26 and used in the Lab 3 notebooks.",build:temp}],
   5:[{title:"Tokenization: BPE and Unigram on a tiny corpus",slides:"slide 8",src:"Built on the “Pug, Hug, Hugs” example from slide 8, with a small corpus of words around “hug”. The Unigram training here is simplified (whole words, hard-EM probabilities, no “▁” space marker), so its vocabulary can differ from what a library such as SentencePiece learns.",build:tokz},{title:"LoRA: how many parameters are trained?",slides:"slides 50–52",build:lora}],
-  6:{title:"Chunking, BM25 and vector similarity",slides:"slides 33–52",build:rag}
+  6:{title:"Chunking, BM25 and vector similarity",slides:"slides 33–52",build:rag},
+  7:{title:"Forward diffusion: from image to noise",slides:"slides 17–23",build:fwd}
 });
 })();

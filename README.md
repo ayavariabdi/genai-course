@@ -6,11 +6,11 @@ A static website: no server or database needed. It works on GitHub Pages, a univ
 
 - `index.html`: the whole site (lectures, slide viewer, labs, slide search)
 - `data/course.json`: lecture list, slide titles and slide text that the site reads
-- `data/slides.json`: one record per slide (lecture, slide, title, text), plus one record per page of the extra readings for Lectures 2 and 6. This is the knowledge base for a future slide-reading chatbot (RAG).
+- `data/slides.json`: one record per slide (lecture, slide, title, text, and the lecturer's speaker notes where a slide has them), plus one record per page of the extra readings for Lectures 2 and 6. This is the knowledge base for a future slide-reading chatbot (RAG).
 - `downloads/extra/`: extra reading (Lecture 2: Discrete VAEs and the Gumbel-Softmax trick; Lecture 6: Towards reasoning models)
-- `slides/l1 … l6/`: slide images used by the viewer
+- `slides/l1 … l8/`: slide images used by the viewer
 - `downloads/slides/`: lecture PDFs
-- `downloads/labs/`: lab notebooks and handouts (PDF), plus the lecture notebooks for Lecture 2 (VAE), Lecture 3 (GAN on MNIST) Lecture 4 (English→French with MarianMT, with its architecture diagram) Lecture 5 (decoder-only next-token prediction) and Lecture 6 (prompting and reasoning; search and structured reasoning)
+- `downloads/labs/`: lab notebooks and handouts (PDF), plus the lecture notebooks for Lecture 2 (VAE), Lecture 3 (GAN on MNIST) Lecture 4 (English→French with MarianMT, with its architecture diagram) Lecture 5 (decoder-only next-token prediction) and Lecture 6 (prompting and reasoning; search and structured reasoning) and Lecture 7 (DDPM from scratch)
 - `labdata/lab1/`: data files for Lab 1
 - `labdata/lab2/`: saved SeqGAN weights for Lab 2 (two zips of about 85 MB each, so learners can skip training)
 
@@ -37,6 +37,15 @@ The site loads its data with `fetch`, so opening `index.html` by double-clicking
 
 Then open http://localhost:8000.
 
-## Add Lecture 7 or 8 later
+## Add or update a lecture
 
-Send the new deck to Claude, or follow the same pattern: add slide images to `slides/l7/`, add the PDF to `downloads/slides/`, and add an entry to `data/course.json` (remove `"soon": true`).
+Send the new deck to Claude, or follow the same pattern: add slide images to `slides/lN/`, the PDF to `downloads/slides/`, an entry to `data/course.json`, and one record per slide to `data/slides.json`.
+
+## Slide tutor ("Ask the tutor")
+
+`tutor.js` adds a tutor panel to every page and an **Explain this slide** button under the slide viewer.
+
+- Students use their **own free API key**: Google Gemini (free tier, key from https://aistudio.google.com/app/apikey) or OpenRouter (free models, key from https://openrouter.ai/keys). The key goes straight from the student's browser to the provider; this site never receives it. It is stored on their device only if they tick "Remember".
+- Answers are grounded in `data/slides.json` (slide text, the lecturer's speaker notes and the extra readings): the tutor finds the relevant slides, always includes the slide being viewed (with its image for Gemini), and cites slides like "L4 · slide 25", which link back to the slide.
+- Students choose the language (English, Türkçe, Svenska) and the level (Very simple, Step by step, Close to the slide).
+- The rules the model follows are in the `systemPrompt()` function in `tutor.js`. Edit them there to change how the tutor behaves.
