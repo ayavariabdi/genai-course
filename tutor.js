@@ -143,7 +143,7 @@ function md(src){
     let m;
     if((m=ln.match(/^\s*#{1,4}\s+(.*)/))){close();out.push(`<h5>${m[1]}</h5>`)}
     else if((m=ln.match(/^\s*[-*•]\s+(.*)/))){if(list!=="ul"){close();out.push("<ul>");list="ul"}out.push(`<li>${m[1]}</li>`)}
-    else if((m=ln.match(/^\s*\d+[.)]\s+(.*)/))){if(list!=="ol"){close();out.push("<ol>");list="ol"}out.push(`<li>${m[1]}</li>`)}
+    else if((m=ln.match(/^\s*(\d+)[.)]\s+(.*)/))){if(list!=="ol"){close();out.push("<ol>");list="ol"}out.push(`<li value="${m[1]}">${m[2]}</li>`)}
     else if(!ln.trim()){close()}
     else{close();out.push(`<p>${ln}</p>`)}
   }
